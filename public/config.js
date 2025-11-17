@@ -1,0 +1,4 @@
+window.APP_CONFIG = {
+  supabaseUrl: 'https://tsufjqkitosffmbevkqe.supabase.co',
+  supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzdWZqcWtpdG9zZmZtYmV2a3FlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjMxMTMxMjMsImV4cCI6MjA3ODY4OTEyM30.W_TQjErmuqS8IPOIO06I23s_3NeNlWhd8loGPWDIrOw'
+};

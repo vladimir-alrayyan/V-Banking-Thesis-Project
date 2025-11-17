@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>V-Banking - Your Secure Online Banking</title>
+    
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <script src="/config.js"></script>
+    
+    <script type="module">
+        import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+        window.getSupabaseClient = function () {
+            const url = (window.APP_CONFIG && window.APP_CONFIG.supabaseUrl) || localStorage.getItem('supabase_url');
+            const anon = (window.APP_CONFIG && window.APP_CONFIG.supabaseAnonKey) || localStorage.getItem('supabase_anon_key');
+            if (!url || !anon) {
+                console.warn('Supabase config missing: set APP_CONFIG or localStorage keys');
+                return null;
+            }
+            if (!window.__supabase) {
+                window.__supabase = createClient(url, anon);
+            }
+            return window.__supabase;
+        };
+    </script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+                sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #495057;
+            border: 1px solid #dee2e6;
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecef;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .grid {
+            display: grid;
+        }
+
+        .grid-cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .grid-cols-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .gap-4 {
+            gap: 16px;
+        }
+
+        .gap-6 {
+            gap: 24px;
+        }
+
+        .space-y-3 > * + * {
+            margin-top: 12px;
+        }
+
+        .space-y-4 > * + * {
+            margin-top: 16px;
+        }
+
+        .bg-gray-50 {
+            background-color: #f9fafb;
+        }
+
+        .bg-gray-200 {
+            background-color: #e5e7eb;
+        }
+
+        .bg-blue-50 {
+            background-color: #eff6ff;
+        }
+
+        .bg-yellow-50 {
+            background-color: #fefce8;
+        }
+
+        .bg-green-50 {
+            background-color: #f0fdf4;
+        }
+
+        .bg-blue-500 {
+            background-color: #3b82f6;
+        }
+
+        .bg-green-500 {
+            background-color: #10b981;
+        }
+
+        .bg-red-500 {
+            background-color: #ef4444;
+        }
+
+        .border-l-4 {
+            border-left-width: 4px;
+        }
+
+        .border-blue-500 {
+            border-left-color: #3b82f6;
+        }
+
+        .border-yellow-500 {
+            border-left-color: #eab308;
+        }
+
+        .border-green-500 {
+            border-left-color: #10b981;
+        }
+
+        .border-gray-500 {
+            border-left-color: #6b7280;
+        }
+
+        .bg-opacity-75 {
+            background-color: rgba(255, 255, 255, 0.75);
+        }
+
+        .error-message {
+            background-color: #fee2e2;
+            color: #dc2626;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            border: 1px solid #fca5a5;
+        }
+
+        .demo-info {
+            margin-top: 16px;
+            padding: 12px;
+            background-color: #f0f9ff;
+            border: 1px solid #0ea5e9;
+            border-radius: 8px;
+        }
+
+        .w-full {
+            width: 100%;
+        }
+
+        .mb-3 {
+            margin-bottom: 12px;
+        }
+
+        .text-sm {
+            font-size: 14px;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-gray-600 {
+            color: #4b5563;
+        }
+
+        .text-blue-800 {
+            color: #1e40af;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 16px 0;
+            margin-bottom: 30px;
+        }
+        
+        .navbar-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .navbar-brand {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .navbar-nav {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+        
+        .navbar-nav a {
+            text-decoration: none;
+            color: #495057;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .navbar-nav a:hover {
+            color: #667eea;
+        }
+        
+        .auth-container {
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 40px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .auth-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #667eea;
+            font-size: 28px;
+            font-weight: 700;
+        }
+        
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: white;
+            font-size: 18px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 2s linear infinite;
+            margin-right: 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+        
+        .mt-4 {
+            margin-top: 16px;
+        }
+        
+        .text-white {
+            color: white;
+        }
+        
+        .text-3xl {
+            font-size: 30px;
+        }
+        
+        .font-bold {
+            font-weight: 700;
+        }
+        
+        .mb-6 {
+            margin-bottom: 24px;
+        }
+        
+        .w-full {
+            width: 100%;
+        }
+        
+        .text-gray-600 {
+            color: #6b7280;
+        }
+        
+        .text-blue-600 {
+            color: #2563eb;
+        }
+        
+        .text-green-600 {
+            color: #059669;
+        }
+        
+        .text-red-600 {
+            color: #dc2626;
+        }
+        
+        .grid {
+            display: grid;
+        }
+        
+        .grid-cols-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+        
+        .gap-6 {
+            gap: 24px;
+        }
+        
+        .flex {
+            display: flex;
+        }
+        
+        .justify-between {
+            justify-content: space-between;
+        }
+        
+        .items-center {
+            align-items: center;
+        }
+        
+        .space-y-3 > * + * {
+            margin-top: 12px;
+        }
+        
+        .p-3 {
+            padding: 12px;
+        }
+        
+        .bg-gray-50 {
+            background-color: #f9fafb;
+        }
+        
+        .rounded-lg {
+            border-radius: 8px;
+        }
+        
+        .text-lg {
+            font-size: 18px;
+        }
+        
+        .text-xl {
+            font-size: 20px;
+        }
+        
+        .text-2xl {
+            font-size: 24px;
+        }
+        
+        .text-4xl {
+            font-size: 36px;
+        }
+        
+        .text-sm {
+            font-size: 14px;
+        }
+        
+        .font-semibold {
+            font-weight: 600;
+        }
+        
+        .font-medium {
+            font-weight: 500;
+        }
+        
+        .mb-2 {
+            margin-bottom: 8px;
+        }
+        
+        .mb-4 {
+            margin-bottom: 16px;
+        }
+        
+        .py-8 {
+            padding-top: 32px;
+            padding-bottom: 32px;
+        }
+        
+        .opacity-20 {
+            opacity: 0.2;
+        }
+        
+        .opacity-90 {
+            opacity: 0.9;
+        }
+        
+        .text-6xl {
+            font-size: 60px;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useContext, createContext } = React;
+
+        const AuthContext = createContext();
+
+        function AuthProvider({ children }) {
+            const [currentUser, setCurrentUser] = useState(null);
+            const [loading, setLoading] = useState(true);
+
+            useEffect(() => {
+                const user = JSON.parse(localStorage.getItem('currentUser'));
+                if (user) {
+                    setCurrentUser(user);
+                }
+                setLoading(false);
+            }, []);
+
+            const register = async (email, password, name) => {
+                const supabase = window.getSupabaseClient && window.getSupabaseClient();
+                if (!supabase) throw new Error('Supabase client not available');
+                const { data: regId, error: regErr } = await supabase.rpc('register_account', {
+                    p_email: email,
+                    p_password: password,
+                    p_name: name,
+                });
+                if (regErr) throw new Error(regErr.message || 'Registration failed');
+
+                const newUser = {
+                    id: regId,
+                    email,
+                    name,
+                    accounts: [
+                        { id: '1', name: 'Checking', balance: 1000, type: 'checking' },
+                        { id: '2', name: 'Savings', balance: 5000, type: 'savings' }
+                    ],
+                    createdAt: new Date().toISOString()
+                };
+                localStorage.setItem('currentUser', JSON.stringify(newUser));
+                setCurrentUser(newUser);
+                initializeDemoData(newUser.id);
+
+                // Create a notification for account creation
+                try {
+                    await supabase.from('notifications').insert({
+                        user_id: regId,
+                        type: 'success',
+                        message: `Welcome ${name}! Your account has been created.`,
+                        read: false,
+                        created_at: new Date().toISOString()
+                    });
+                } catch (err) {
+                    const current = JSON.parse(localStorage.getItem(`notifications_${regId}`) || '[]');
+                    const toAdd = { id: `${Date.now()}-welcome`, type: 'success', message: `Welcome ${name}! Your account has been created.`, read: false, date: new Date().toISOString() };
+                    localStorage.setItem(`notifications_${regId}`, JSON.stringify([toAdd, ...current]));
+                }
+                window.dispatchEvent(new CustomEvent('notificationsUpdated'));
+            };
+
+            const login = async (email, password) => {
+                if (email === 'demo@vbanking.com' && password === 'demo123') {
+                    const demoUser = {
+                        id: 'demo',
+                        email: 'demo@vbanking.com',
+                        name: 'Demo User',
+                        accounts: [
+                            { id: '1', name: 'Checking', balance: 2500, type: 'checking' },
+                            { id: '2', name: 'Savings', balance: 8000, type: 'savings' }
+                        ]
+                    };
+                    localStorage.setItem('currentUser', JSON.stringify(demoUser));
+                    setCurrentUser(demoUser);
+                    initializeDemoData('demo');
+                    // Demo login notification (localStorage-only)
+                    const current = JSON.parse(localStorage.getItem(`notifications_demo`) || '[]');
+                    const toAdd = { id: `${Date.now()}-login-demo`, type: 'info', message: 'Login successful (Demo)', read: false, date: new Date().toISOString() };
+                    localStorage.setItem(`notifications_demo`, JSON.stringify([toAdd, ...current]));
+                    window.dispatchEvent(new CustomEvent('notificationsUpdated'));
+                    return;
+                }
+                const supabase = window.getSupabaseClient && window.getSupabaseClient();
+                if (!supabase) throw new Error('Supabase client not available');
+                const { data: verId, error: verErr } = await supabase.rpc('verify_account', {
+                    p_email: email,
+                    p_password: password,
+                });
+                if (verErr) throw new Error(verErr.message || 'Login failed');
+                if (!verId) throw new Error('Invalid credentials');
+                
+                const { data: row, error: selErr } = await supabase
+                    .from('accounts')
+                    .select('name')
+                    .eq('id', verId)
+                    .single();
+                if (selErr) throw new Error(selErr.message || 'Failed to load account');
+
+                const user = {
+                    id: verId,
+                    email,
+                    name: row?.name || 'User',
+                    accounts: [
+                        { id: '1', name: 'Checking', balance: 2500, type: 'checking' },
+                        { id: '2', name: 'Savings', balance: 8000, type: 'savings' }
+                    ]
+                };
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                setCurrentUser(user);
+
+                // Login notification
+                try {
+                    await supabase.from('notifications').insert({
+                        user_id: verId,
+                        type: 'info',
+                        message: `Login successful`,
+                        read: false,
+                        created_at: new Date().toISOString()
+                    });
+                } catch (err) {
+                    const current = JSON.parse(localStorage.getItem(`notifications_${verId}`) || '[]');
+                    const toAdd = { id: `${Date.now()}-login`, type: 'info', message: `Login successful`, read: false, date: new Date().toISOString() };
+                    localStorage.setItem(`notifications_${verId}`, JSON.stringify([toAdd, ...current]));
+                }
+                window.dispatchEvent(new CustomEvent('notificationsUpdated'));
+            };
+
+            const loginWithAccountNumber = async (accountNumber, password) => {
+                const supabase = window.getSupabaseClient && window.getSupabaseClient();
+                if (!supabase) throw new Error('Supabase client not available');
+                const { data: verId, error: verErr } = await supabase.rpc('verify_by_account_number', {
+                    p_account_number: accountNumber,
+                    p_password: password,
+                });
+                if (verErr) throw new Error(verErr.message || 'Login failed');
+                if (!verId) throw new Error('Invalid credentials');
+                
+                const { data: row, error: selErr } = await supabase
+                    .from('accounts')
+                    .select('name')
+                    .eq('id', verId)
+                    .single();
+                if (selErr) throw new Error(selErr.message || 'Failed to load account');
+
+                const user = {
+                    id: verId,
+                    email: null,
+                    name: row?.name || 'User',
+                    accounts: [
+                        { id: '1', name: 'Checking', balance: 2500, type: 'checking' },
+                        { id: '2', name: 'Savings', balance: 8000, type: 'savings' }
+                    ]
+                };
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                setCurrentUser(user);
+
+                // Login via account number notification
+                try {
+                    await supabase.from('notifications').insert({
+                        user_id: verId,
+                        type: 'info',
+                        message: `Login via account number successful`,
+                        read: false,
+                        created_at: new Date().toISOString()
+                    });
+                } catch (err) {
+                    const current = JSON.parse(localStorage.getItem(`notifications_${verId}`) || '[]');
+                    const toAdd = { id: `${Date.now()}-login-an`, type: 'info', message: `Login via account number successful`, read: false, date: new Date().toISOString() };
+                    localStorage.setItem(`notifications_${verId}`, JSON.stringify([toAdd, ...current]));
+                }
+                window.dispatchEvent(new CustomEvent('notificationsUpdated'));
+            };
+
+            const logout = () => {
+                localStorage.removeItem('currentUser');
+                setCurrentUser(null);
+            };
+
+            const value = {
+                currentUser,
+                register,
+                login,
+                loginWithAccountNumber,
+                logout
+            };
+
+            return (
+                <AuthContext.Provider value={value}>
+                    {!loading && children}
+                </AuthContext.Provider>
+            );
+        }
+
+        function initializeDemoData(userId) {
+            const demoTransactions = [
+                { id: '1', amount: -50, description: 'Grocery Store', category: 'Food', type: 'debit', date: new Date(Date.now() - 86400000 * 1).toISOString() },
+                { id: '2', amount: 2000, description: 'Salary Deposit', category: 'Income', type: 'credit', date: new Date(Date.now() - 86400000 * 2).toISOString() },
+                { id: '3', amount: -120, description: 'Electric Bill', category: 'Utilities', type: 'debit', date: new Date(Date.now() - 86400000 * 3).toISOString() },
+                { id: '4', amount: -80, description: 'Gas Station', category: 'Transportation', type: 'debit', date: new Date(Date.now() - 86400000 * 4).toISOString() },
+                { id: '5', amount: -200, description: 'Restaurant', category: 'Food', type: 'debit', date: new Date(Date.now() - 86400000 * 5).toISOString() }
+            ];
+            
+            localStorage.setItem(`transactions_${userId}`, JSON.stringify(demoTransactions));
+        }
+
+        function Login({ onLogin }) {
+            const [email, setEmail] = useState('');
+            const [accountNumber, setAccountNumber] = useState('');
+            const [password, setPassword] = useState('');
+            const [error, setError] = useState('');
+            const [showCreateUser, setShowCreateUser] = useState(false);
+            const [newUser, setNewUser] = useState({ name: '', email: '', password: '', confirmPassword: '' });
+            const { register, login, loginWithAccountNumber } = useContext(AuthContext);
+            const [step, setStep] = useState('password');
+            const [otp, setOtp] = useState('');
+            const [otpInput, setOtpInput] = useState('');
+            const [pendingUserType, setPendingUserType] = useState(null);
+            const [loginMode, setLoginMode] = useState('email');
+
+            const generateOtp = (identifier) => {
+                const code = Math.floor(100000 + Math.random() * 900000).toString();
+                setOtp(code);
+                localStorage.setItem(`otp_${identifier}`, code);
+                return code;
+            };
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setError('');
+
+                if (step === 'password') {
+                    if (loginMode === 'email' && email === 'demo@vbanking.com' && password === 'demo123') {
+                        setPendingUserType('demo');
+                        generateOtp(email);
+                        setStep('2fa');
+                        return;
+                    }
+                    try {
+                        const supabase = window.getSupabaseClient && window.getSupabaseClient();
+                        if (!supabase) throw new Error('Supabase client not available');
+                        let verId, verErr;
+                        if (loginMode === 'email') {
+                            const resp = await supabase.rpc('verify_account', {
+                                p_email: email,
+                                p_password: password,
+                            });
+                            verId = resp.data; verErr = resp.error;
+                        } else {
+                            const resp = await supabase.rpc('verify_by_account_number', {
+                                p_account_number: accountNumber,
+                                p_password: password,
+                            });
+                            verId = resp.data; verErr = resp.error;
+                        }
+                        if (verErr) throw verErr;
+                        if (!verId) {
+                            setError('Invalid credentials');
+                            return;
+                        }
+                        setPendingUserType('normal');
+                        generateOtp(loginMode === 'email' ? email : accountNumber);
+                        setStep('2fa');
+                        return;
+                    } catch (err) {
+                        setError(err.message || 'Login failed');
+                        return;
+                    }
+                }
+
+                if (step === '2fa') {
+                    const identifier = loginMode === 'email' ? email : accountNumber;
+                    const expected = otp || localStorage.getItem(`otp_${identifier}`);
+                    if (!otpInput) {
+                        setError('Please enter the 6-digit code');
+                        return;
+                    }
+                    if (otpInput !== expected) {
+                        setError('Invalid authentication code');
+                        return;
+                    }
+
+                    try {
+                        if (loginMode === 'email') {
+                            await login(email, password);
+                        } else {
+                            await loginWithAccountNumber(accountNumber, password);
+                        }
+                        localStorage.removeItem(`otp_${identifier}`);
+                        setOtp('');
+                        setOtpInput('');
+                        setStep('password');
+                        onLogin();
+                    } catch (err) {
+                        setError(err.message);
+                    }
+                }
+            };
+
+            const handleCreateUser = async (e) => {
+                e.preventDefault();
+                setError('');
+
+                if (newUser.password !== newUser.confirmPassword) {
+                    setError('Passwords do not match');
+                    return;
+                }
+
+                if (newUser.password.length < 6) {
+                    setError('Password must be at least 6 characters');
+                    return;
+                }
+
+                try {
+                    await register(newUser.email, newUser.password, newUser.name);
+                    onLogin();
+                } catch (err) {
+                    setError(err.message);
+                }
+            };
+
+            if (showCreateUser) {
+                return (
+                    <div className="auth-container">
+                        <h1 className="auth-title">Create New Account</h1>
+                        
+                        <div className="text-center mb-6">
+                            <p className="text-gray-600">Join V-Banking today</p>
+                        </div>
+
+                        {error && (
+                            <div className="error-message">
+                                {error}
+                            </div>
+                        )}
+
+                        <form onSubmit={handleCreateUser}>
+                            <div className="form-group">
+                                <label className="form-label">Full Name</label>
+                                <input
+                                    type="text"
+                                    className="form-input"
+                                    value={newUser.name}
+                                    onChange={(e) => setNewUser({...newUser, name: e.target.value})}
+                                    required
+                                    placeholder="Enter your full name"
+                                />
+                            </div>
+
+                            <div className="form-group">
+                                <label className="form-label">Email</label>
+                                <input
+                                    type="email"
+                                    className="form-input"
+                                    value={newUser.email}
+                                    onChange={(e) => setNewUser({...newUser, email: e.target.value})}
+                                    required
+                                    placeholder="Enter your email"
+                                />
+                            </div>
+
+                            <div className="form-group">
+                                <label className="form-label">Password</label>
+                                <input
+                                    type="password"
+                                    className="form-input"
+                                    value={newUser.password}
+                                    onChange={(e) => setNewUser({...newUser, password: e.target.value})}
+                                    required
+                                    placeholder="Minimum 6 characters"
+                                />
+                            </div>
+
+                            <div className="form-group">
+                                <label className="form-label">Confirm Password</label>
+                                <input
+                                    type="password"
+                                    className="form-input"
+                                    value={newUser.confirmPassword}
+                                    onChange={(e) => setNewUser({...newUser, confirmPassword: e.target.value})}
+                                    required
+                                    placeholder="Confirm your password"
+                                />
+                            </div>
+
+                            <button type="submit" className="btn btn-primary w-full mb-3">
+                                Create Account
+                            </button>
+                            
+                            <button 
+                                type="button" 
+                                className="btn btn-secondary w-full"
+                                onClick={() => {
+                                    setShowCreateUser(false);
+                                    setError('');
+                                    setNewUser({ name: '', email: '', password: '', confirmPassword: '' });
+                                }}
+                            >
+                                Back to Sign In
+                            </button>
+                        </form>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="auth-container">
+                    <h1 className="auth-title">Welcome to V-Banking</h1>
+                    
+                    <div className="text-center mb-6">
+                        {step === 'password' ? (
+                            <p className="text-gray-600">Sign in to your account</p>
+                        ) : (
+                            <p className="text-gray-600">Two-Factor Authentication</p>
+                        )}
+                    </div>
+
+                    {error && (
+                        <div className="error-message">
+                            {error}
+                        </div>
+                    )}
+
+                    {step === 'password' ? (
+                        <form onSubmit={handleSubmit}>
+                            <div className="text-center text-sm mb-3">
+                                <button
+                                    type="button"
+                                    className="btn btn-link"
+                                    onClick={() => setLoginMode(loginMode === 'email' ? 'account' : 'email')}
+                                >
+                                    {loginMode === 'email' ? 'Use account number instead' : 'Use email instead'}
+                                </button>
+                            </div>
+
+                            {loginMode === 'email' ? (
+                                <div className="form-group">
+                                    <label className="form-label">Email</label>
+                                    <input
+                                        type="email"
+                                        className="form-input"
+                                        value={email}
+                                        onChange={(e) => setEmail(e.target.value)}
+                                        required
+                                        placeholder="Enter your email"
+                                    />
+                                </div>
+                            ) : (
+                                <div className="form-group">
+                                    <label className="form-label">Account Number</label>
+                                    <input
+                                        type="text"
+                                        className="form-input"
+                                        value={accountNumber}
+                                        onChange={(e) => setAccountNumber(e.target.value)}
+                                        required
+                                        placeholder="Enter your account number"
+                                    />
+                                </div>
+                            )}
+
+                            <div className="form-group">
+                                <label className="form-label">Password</label>
+                                <input
+                                    type="password"
+                                    className="form-input"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    required
+                                    placeholder="Enter your password"
+                                />
+                            </div>
+
+                            <button type="submit" className="btn btn-primary w-full">
+                                Continue
+                            </button>
+                        </form>
+                    ) : (
+                        <form onSubmit={handleSubmit}>
+                            <div className="form-group">
+                                <label className="form-label">Authentication Code</label>
+                                <input
+                                    type="text"
+                                    className="form-input"
+                                    value={otpInput}
+                                    onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                                    required
+                                    placeholder="Enter 6-digit code"
+                                />
+                            </div>
+
+                            <div className="text-sm text-gray-600 mb-3">
+                                For demo purposes, your code is: <span className="font-semibold">{otp}</span>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-3">
+                                <button type="button" className="btn btn-secondary w-full" onClick={() => generateOtp(loginMode === 'email' ? email : accountNumber)}>
+                                    Resend Code
+                                </button>
+                                <button type="submit" className="btn btn-primary w-full">
+                                    Verify & Sign In
+                                </button>
+                            </div>
+
+                            <button 
+                                type="button" 
+                                className="btn btn-link w-full mt-3"
+                                onClick={() => {
+                                    setStep('password');
+                                    setOtp('');
+                                    setOtpInput('');
+                                    const identifier = loginMode === 'email' ? email : accountNumber;
+                                    localStorage.removeItem(`otp_${identifier}`);
+                                }}
+                            >
+                                Back to password
+                            </button>
+                        </form>
+                    )}
+
+                    <div className="text-center mt-4 p-4 bg-blue-50 rounded-lg">
+                        <p className="text-sm text-blue-800 mb-3">
+                            <strong>Demo Account:</strong><br />
+                            Email: demo@vbanking.com<br />
+                            Password: demo123
+                        </p>
+                        <button 
+                            className="btn btn-secondary w-full"
+                            onClick={() => {
+                                setShowCreateUser(true);
+                                setError('');
+                                setEmail('');
+                                setPassword('');
+                            }}
+                        >
+                            Create New Account
+                        </button>
+                    </div>
+                </div>
+            );
+        }
+
+        // Dashboard Component
+        function Dashboard({ onLogout }) {
+            const { currentUser } = useContext(AuthContext);
+            const [transactions, setTransactions] = useState([]); // recent
+            const [statsTransactions, setStatsTransactions] = useState([]); // full set for stats
+            const [showBalance, setShowBalance] = useState(true);
+            const [activeTab, setActiveTab] = useState('dashboard');
+            const [accountNumber, setAccountNumber] = useState('');
+
+            useEffect(() => {
+                const supabase = window.getSupabaseClient?.();
+                const loadRecentTransactions = async () => {
+                    if (!supabase) return;
+                    const { data, error } = await supabase
+                        .from('transactions')
+                        .select('*')
+                        .eq('user_id', currentUser.id)
+                        .order('date', { ascending: false })
+                        .limit(5);
+                    if (!error) setTransactions(data || []);
+                };
+
+                const loadAllTransactionsForStats = async () => {
+                    const supabase = window.getSupabaseClient?.();
+                    if (!supabase) return;
+                    const { data, error } = await supabase
+                        .from('transactions')
+                        .select('id, amount, type, date, category, description')
+                        .eq('user_id', currentUser.id);
+                    if (!error) setStatsTransactions(data || []);
+                };
+
+                // Initial load
+                loadRecentTransactions();
+                loadAllTransactionsForStats();
+
+                // Listen for transaction updates within the same tab
+                const handleTransactionsUpdated = () => {
+                    loadRecentTransactions();
+                    loadAllTransactionsForStats();
+                };
+                window.addEventListener('transactionsUpdated', handleTransactionsUpdated);
+
+                return () => {
+                    window.removeEventListener('transactionsUpdated', handleTransactionsUpdated);
+                };
+            }, [currentUser.id]);
+
+            // Load current user's account number for display on dashboard
+            useEffect(() => {
+                const supabase = window.getSupabaseClient?.();
+                if (!supabase) return;
+                supabase
+                    .from('accounts')
+                    .select('account_number')
+                    .eq('id', currentUser.id)
+                    .single()
+                    .then(({ data, error }) => {
+                        if (!error && data?.account_number) {
+                            setAccountNumber(data.account_number);
+                        }
+                    });
+            }, [currentUser.id]);
+
+            // Refresh recent transactions when returning to dashboard tab
+            useEffect(() => {
+                if (activeTab === 'dashboard') {
+                    const supabase = window.getSupabaseClient?.();
+                    if (!supabase) return;
+                    supabase
+                        .from('transactions')
+                        .select('*')
+                        .eq('user_id', currentUser.id)
+                        .order('date', { ascending: false })
+                        .limit(5)
+                        .then(({ data, error }) => {
+                            if (!error) setTransactions(data || []);
+                        });
+                }
+            }, [activeTab, currentUser.id]);
+
+            
+            const totalBalance = statsTransactions.reduce((sum, t) => {
+                return sum + (t.type === 'credit' ? t.amount : -Math.abs(t.amount));
+            }, 0);
+            
+            const monthlyIncome = statsTransactions
+                .filter(t => t.type === 'credit' && new Date(t.date).getMonth() === new Date().getMonth())
+                .reduce((sum, t) => sum + t.amount, 0);
+                
+            const monthlyExpenses = statsTransactions
+                .filter(t => t.type === 'debit' && new Date(t.date).getMonth() === new Date().getMonth())
+                .reduce((sum, t) => sum + Math.abs(t.amount), 0);
+
+            
+            const TransactionsView = () => {
+                const [allTransactions, setAllTransactions] = useState([]);
+                const [categories, setCategories] = useState(['Food', 'Transportation', 'Utilities', 'Entertainment', 'Shopping', 'Income', 'Other']);
+                const [newTransaction, setNewTransaction] = useState({
+                    description: '',
+                    amount: '',
+                    category: 'Food',
+                    type: 'debit'
+                });
+                const [newTransfer, setNewTransfer] = useState({
+                    fromAccountNumber: '',
+                    toAccountNumber: '',
+                    amount: '',
+                    description: ''
+                });
+
+                useEffect(() => {
+                    const supabase = window.getSupabaseClient?.();
+                    if (!supabase) return;
+                    const load = async () => {
+                        const { data: txData } = await supabase
+                            .from('transactions')
+                            .select('*')
+                            .eq('user_id', currentUser.id)
+                            .order('date', { ascending: false });
+                        setAllTransactions(txData || []);
+
+                        const { data: budgetRows } = await supabase
+                            .from('budgets')
+                            .select('category')
+                            .eq('user_id', currentUser.id);
+                        if (budgetRows && budgetRows.length > 0) {
+                            const budgetCategories = budgetRows.map(b => b.category);
+                            setCategories([...new Set([...budgetCategories, 'Income', 'Other'])]);
+                        }
+                    };
+                    load();
+                }, [currentUser.id]);
+
+                useEffect(() => {
+                    const handleBudgetsUpdated = (e) => {
+                        const updatedBudgets = e.detail?.budgets ?? JSON.parse(localStorage.getItem(`budgets_${currentUser.id}`) || '[]');
+                        const budgetCategories = updatedBudgets.map(b => b.category);
+                        setCategories([...new Set([...budgetCategories, 'Income', 'Other'])]);
+                    };
+                    window.addEventListener('budgetsUpdated', handleBudgetsUpdated);
+                    return () => window.removeEventListener('budgetsUpdated', handleBudgetsUpdated);
+                }, [currentUser.id]);
+
+                const addTransaction = async (e) => {
+                    e.preventDefault();
+                    if (!newTransaction.description || !newTransaction.amount) return;
+                    const supabase = window.getSupabaseClient?.();
+                    if (!supabase) return;
+
+                    const payload = {
+                        user_id: currentUser.id,
+                        description: newTransaction.description,
+                        amount: parseFloat(newTransaction.amount),
+                        category: newTransaction.category,
+                        type: newTransaction.type,
+                        date: new Date().toISOString()
+                    };
+
+                    const { data: inserted, error } = await supabase
+                        .from('transactions')
+                        .insert(payload)
+                        .select('*')
+                        .single();
+                    if (error) return;
+
+                    const updatedTransactions = [inserted, ...allTransactions];
+                    setAllTransactions(updatedTransactions);
+
+                    
+                    if (inserted.type === 'debit') {
+                        const { data: budgetRow } = await supabase
+                            .from('budgets')
+                            .select('*')
+                            .eq('user_id', currentUser.id)
+                            .eq('category', inserted.category)
+                            .single();
+                        if (budgetRow) {
+                            const newSpent = Number(budgetRow.spent || 0) + Math.abs(inserted.amount);
+                            const { data: updatedBudget } = await supabase
+                                .from('budgets')
+                                .update({ spent: newSpent })
+                                .eq('id', budgetRow.id)
+                                .select('*')
+                                .single();
+                            if (updatedBudget) {
+                                const { data: allBudgets } = await supabase
+                                    .from('budgets')
+                                    .select('*')
+                                    .eq('user_id', currentUser.id);
+                                window.dispatchEvent(new CustomEvent('budgetsUpdated', { detail: { budgets: allBudgets || [updatedBudget] } }));
+
+                                // Budget threshold/warning notifications
+                                try {
+                                    if (newSpent >= (updatedBudget.amount || budgetRow.amount)) {
+                                        await supabase.from('notifications').insert({
+                                            user_id: currentUser.id,
+                                            type: 'budget_threshold',
+                                            message: `Your ${updatedBudget.category} budget of $${updatedBudget.amount} is reached or exceeded`,
+                                            read: false,
+                                            created_at: new Date().toISOString()
+                                        });
+                                    } else if (newSpent >= (updatedBudget.amount || budgetRow.amount) * 0.8) {
+                                        await supabase.from('notifications').insert({
+                                            user_id: currentUser.id,
+                                            type: 'budget_warning',
+                                            message: `You've spent $${newSpent.toFixed(2)} of your $${updatedBudget.amount} ${updatedBudget.category} budget`,
+                                            read: false,
+                                            created_at: new Date().toISOString()
+                                        });
+                                    }
+                                } catch (err) {
+                                    const current = JSON.parse(localStorage.getItem(`notifications_${currentUser.id}`) || '[]');
+                                    const toAdd = [];
+                                    if (newSpent >= (updatedBudget.amount || budgetRow.amount)) {
+                                        toAdd.push({ id: `${Date.now()}-bt`, type: 'budget_threshold', message: `Your ${updatedBudget.category} budget of $${updatedBudget.amount} is reached or exceeded`, read: false, date: new Date().toISOString() });
+                                    } else if (newSpent >= (updatedBudget.amount || budgetRow.amount) * 0.8) {
+                                        toAdd.push({ id: `${Date.now()}-bw`, type: 'budget_warning', message: `You've spent $${newSpent.toFixed(2)} of your $${updatedBudget.amount} ${updatedBudget.category} budget`, read: false, date: new Date().toISOString() });
+                                    }
+                                    if (toAdd.length) {
+                                        localStorage.setItem(`notifications_${currentUser.id}`, JSON.stringify([...toAdd, ...current]));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    
+                    // Transaction alert notification
+                    try {
+                        await supabase.from('notifications').insert({
+                            user_id: currentUser.id,
+                            type: 'transaction',
+                            message: `${inserted.type === 'credit' ? 'Income' : 'Expense'}: ${inserted.description} $${Math.abs(inserted.amount)} in ${inserted.category}`,
+                            read: false,
+                            created_at: new Date().toISOString()
+                        });
+                    } catch (err) {
+                        const current = JSON.parse(localStorage.getItem(`notifications_${currentUser.id}`) || '[]');
+                        const toAdd = { id: `${Date.now()}-tx`, type: 'transaction', message: `${inserted.type === 'credit' ? 'Income' : 'Expense'}: ${inserted.description} $${Math.abs(inserted.amount)} in ${inserted.category}`, read: false, date: new Date().toISOString() };
+                        localStorage.setItem(`notifications_${currentUser.id}`, JSON.stringify([toAdd, ...current]));
+                    }
+
+                    // Low balance alert based on total balance computed from transactions
+                    try {
+                        const { data: txs } = await supabase
+                            .from('transactions')
+                            .select('amount,type')
+                            .eq('user_id', currentUser.id);
+                        const total = (txs || []).reduce((sum, t) => sum + (t.type === 'credit' ? t.amount : -Math.abs(t.amount)), 0);
+                        if (total <= 100) {
+                            await supabase.from('notifications').insert({
+                                user_id: currentUser.id,
+                                type: 'low_balance',
+                                message: `Your balance is low: $${total.toFixed(2)}`,
+                                read: false,
+                                created_at: new Date().toISOString()
+                            });
+                        }
+                    } catch (err) {
+                        const { data: txsFallback } = { data: [] };
+                        const current = JSON.parse(localStorage.getItem(`notifications_${currentUser.id}`) || '[]');
+                        const total = (txsFallback || []).reduce((sum, t) => sum + (t.type === 'credit' ? t.amount : -Math.abs(t.amount)), 0);
+                        if (total <= 100) {
+                            const toAdd = { id: `${Date.now()}-lb`, type: 'low_balance', message: `Your balance is low: $${total.toFixed(2)}`, read: false, date: new Date().toISOString() };
+                            localStorage.setItem(`notifications_${currentUser.id}`, JSON.stringify([toAdd, ...current]));
+                        }
+                    }
+
+                    window.dispatchEvent(new CustomEvent('transactionsUpdated', { detail: { transactions: updatedTransactions } }));
+                    window.dispatchEvent(new CustomEvent('notificationsUpdated'));
+                    
+                    setNewTransaction({ description: '', amount: '', category: 'Food', type: 'debit' });
+                };
+
+                useEffect(() => {
+                    const supabase = window.getSupabaseClient?.();
+                    if (!supabase) return;
+                    supabase
+                        .from('accounts')
+                        .select('account_number,name')
+                        .eq('id', currentUser.id)
+                        .single()
+                        .then(({ data }) => {
+                            if (data?.account_number) {
+                                setNewTransfer(prev => ({ ...prev, fromAccountNumber: data.account_number }));
+                            }
+                        });
+                }, [currentUser.id]);
+
+                const addTransfer = async (e) => {
+                    e.preventDefault();
+                    const supabase = window.getSupabaseClient?.();
+                    if (!supabase) return;
+                    if (!newTransfer.amount || !newTransfer.fromAccountNumber || !newTransfer.toAccountNumber) return;
+                    if (newTransfer.fromAccountNumber === newTransfer.toAccountNumber) return;
+
+                    const amount = parseFloat(newTransfer.amount);
+                    if (isNaN(amount) || amount <= 0) return;
+                    
+                    // Look up sender (must be current user) and recipient by account_number
+                    const { data: senderRow, error: senderErr } = await supabase
+                        .from('accounts')
+                        .select('id,name,account_number')
+                        .eq('id', currentUser.id)
+                        .eq('account_number', newTransfer.fromAccountNumber)
+                        .single();
+                    if (senderErr || !senderRow) return;
+
+                    const { data: recipientRow, error: recipientErr } = await supabase
+                        .from('accounts')
+                        .select('id,name,account_number')
+                        .eq('account_number', newTransfer.toAccountNumber)
+                        .single();
+                    if (recipientErr || !recipientRow) return;
+                    const now = new Date().toISOString();
+
+                    const debitPayload = {
+                        user_id: currentUser.id,
+                        description: newTransfer.description || `Transfer to ${recipientRow?.name || newTransfer.toAccountNumber}`,
+                        amount: amount,
+                        category: 'Transfer',
+                        type: 'debit',
+                        date: now,
+                    };
+                    const creditPayload = {
+                        user_id: recipientRow.id,
+                        description: newTransfer.description || `Transfer from ${senderRow?.name || newTransfer.fromAccountNumber}`,
+                        amount: amount,
+                        category: 'Transfer',
+                        type: 'credit',
+                        date: now,
+                    };
+
+                    const { data: debitInserted, error: debitErr } = await supabase
+                        .from('transactions')
+                        .insert(debitPayload)
+                        .select('*')
+                        .single();
+                    if (debitErr) return;
+
+                    const { data: creditInserted, error: creditErr } = await supabase
+                        .from('transactions')
+                        .insert(creditPayload)
+                        .select('*')
+                        .single();
+                    if (creditErr) return;
+
+                    const updatedTransactions = [debitInserted, creditInserted, ...allTransactions]
+                        .sort((a,b) => new Date(b.date) - new Date(a.date));
+                    setAllTransactions(updatedTransactions);
+
+                    try {
+                        await supabase.from('notifications').insert({
+                            user_id: currentUser.id,
+                            type: 'transfer',
+                            message: `Transferred $${amount.toFixed(2)} from ${senderRow?.name || newTransfer.fromAccountNumber} to ${recipientRow?.name || newTransfer.toAccountNumber}`,
+                            read: false,
+                            created_at: now
+                        });
+                        await supabase.from('notifications').insert({
+                            user_id: recipientRow.id,
+                            type: 'transfer',
+                            message: `Incoming transfer $${amount.toFixed(2)} from ${senderRow?.name || newTransfer.fromAccountNumber}`,
+                            read: false,
+                            created_at: now
+                        });
+                    } catch (err) {
+                        const current = JSON.parse(localStorage.getItem(`notifications_${currentUser.id}`) || '[]');
+                        const toAdd = { id: `${Date.now()}-tr`, type: 'transfer', message: `Transferred $${amount.toFixed(2)} from ${senderRow?.name || newTransfer.fromAccountNumber} to ${recipientRow?.name || newTransfer.toAccountNumber}`, read: false, date: now };
+                        localStorage.setItem(`notifications_${currentUser.id}`, JSON.stringify([toAdd, ...current]));
+                    }
+
+                    // Low balance alert after transfer
+                    try {
+                        const { data: txs } = await supabase
+                            .from('transactions')
+                            .select('amount,type')
+                            .eq('user_id', currentUser.id);
+                        const total = (txs || []).reduce((sum, t) => sum + (t.type === 'credit' ? t.amount : -Math.abs(t.amount)), 0);
+                        if (total <= 100) {
+                            await supabase.from('notifications').insert({
+                                user_id: currentUser.id,
+                                type: 'low_balance',
+                                message: `Your balance is low: $${total.toFixed(2)}`,
+                                read: false,
+                                created_at: now
+                            });
+                        }
+                    } catch (err) {
+                        const current = JSON.parse(localStorage.getItem(`notifications_${currentUser.id}`) || '[]');
+                        const toAdd = { id: `${Date.now()}-lb`, type: 'low_balance', message: `Your balance is low`, read: false, date: now };
+                        localStorage.setItem(`notifications_${currentUser.id}`, JSON.stringify([toAdd, ...current]));
+                    }
+
+                    window.dispatchEvent(new CustomEvent('transactionsUpdated', { detail: { transactions: updatedTransactions } }));
+                    window.dispatchEvent(new CustomEvent('notificationsUpdated'));
+                    setNewTransfer(prev => ({
+                        fromAccountNumber: prev.fromAccountNumber,
+                        toAccountNumber: '',
+                        amount: '',
+                        description: ''
+                    }));
+                };
+
+                return (
+                    <div className="container">
+                        <div className="card mb-6">
+                            <h3 className="text-xl font-semibold mb-4">Customer Transfer</h3>
+                            <form onSubmit={addTransfer}>
+                                <div className="grid grid-cols-2 gap-4 mb-4">
+                                    <div className="form-group">
+                                        <label className="form-label">From Account Number</label>
+                                        <input
+                                            type="text"
+                                            className="form-input"
+                                            value={newTransfer.fromAccountNumber}
+                                            onChange={(e) => setNewTransfer({ ...newTransfer, fromAccountNumber: e.target.value })}
+                                            placeholder="Your account number"
+                                        />
+                                    </div>
+                                    <div className="form-group">
+                                        <label className="form-label">To Account Number</label>
+                                        <input
+                                            type="text"
+                                            className="form-input"
+                                            value={newTransfer.toAccountNumber}
+                                            onChange={(e) => setNewTransfer({ ...newTransfer, toAccountNumber: e.target.value })}
+                                            placeholder="Recipient's account number"
+                                        />
+                                    </div>
+                                </div>
+                                <div className="grid grid-cols-2 gap-4 mb-4">
+                                    <div className="form-group">
+                                        <label className="form-label">Amount</label>
+                                        <input
+                                            type="number"
+                                            className="form-input"
+                                            value={newTransfer.amount}
+                                            onChange={(e) => setNewTransfer({ ...newTransfer, amount: e.target.value })}
+                                            placeholder="Enter amount"
+                                            min="0"
+                                            step="0.01"
+                                        />
+                                    </div>
+                                    <div className="form-group">
+                                        <label className="form-label">Description (optional)</label>
+                                        <input
+                                            type="text"
+                                            className="form-input"
+                                            value={newTransfer.description}
+                                            onChange={(e) => setNewTransfer({ ...newTransfer, description: e.target.value })}
+                                            placeholder="e.g., Move funds to savings"
+                                        />
+                                    </div>
+                                </div>
+                                <button type="submit" className="btn btn-primary">
+                                    Transfer
+                                </button>
+                            </form>
+                        </div>
+                        <div className="card mb-6">
+                            <h3 className="text-xl font-semibold mb-4">Add New Transaction</h3>
+                            <form onSubmit={addTransaction}>
+                                <div className="grid grid-cols-2 gap-4 mb-4">
+                                    <div className="form-group">
+                                        <label className="form-label">Description</label>
+                                        <input
+                                            type="text"
+                                            className="form-input"
+                                            value={newTransaction.description}
+                                            onChange={(e) => setNewTransaction({...newTransaction, description: e.target.value})}
+                                            placeholder="Enter description"
+                                        />
+                                    </div>
+                                    <div className="form-group">
+                                        <label className="form-label">Amount</label>
+                                        <input
+                                            type="number"
+                                            className="form-input"
+                                            value={newTransaction.amount}
+                                            onChange={(e) => setNewTransaction({...newTransaction, amount: e.target.value})}
+                                            placeholder="Enter amount"
+                                        />
+                                    </div>
+                                </div>
+                                <div className="grid grid-cols-2 gap-4 mb-4">
+                                    <div className="form-group">
+                                        <label className="form-label">Category</label>
+                                        <select
+                                            className="form-input"
+                                            value={newTransaction.category}
+                                            onChange={(e) => setNewTransaction({...newTransaction, category: e.target.value})}
+                                        >
+                                            {categories.map(cat => (
+                                                <option key={cat} value={cat}>{cat}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                    <div className="form-group">
+                                        <label className="form-label">Type</label>
+                                        <select
+                                            className="form-input"
+                                            value={newTransaction.type}
+                                            onChange={(e) => setNewTransaction({...newTransaction, type: e.target.value})}
+                                        >
+                                            <option value="debit">Expense</option>
+                                            <option value="credit">Income</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <button type="submit" className="btn btn-primary">
+                                    Add Transaction
+                                </button>
+                            </form>
+                        </div>
+
+                        <div className="card">
+                            <h3 className="text-xl font-semibold mb-4">All Transactions</h3>
+                            {allTransactions.length === 0 ? (
+                                <div className="text-center py-8 text-gray-500">
+                                    <div className="text-4xl mb-4">📊</div>
+                                    <p>No transactions yet</p>
+                                </div>
+                            ) : (
+                                <div className="space-y-3">
+                                    {allTransactions.map((transaction) => (
+                                        <div key={transaction.id} className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                                            <div>
+                                                <div className="font-medium">{transaction.description}</div>
+                                                <div className="text-sm text-gray-600">{transaction.category}</div>
+                                                <div className="text-xs text-gray-500">{new Date(transaction.date).toLocaleDateString()}</div>
+                                            </div>
+                                            <div className={`font-bold ${transaction.type === 'credit' ? 'text-green-600' : 'text-red-600'}`}>
+                                                {transaction.type === 'credit' ? '+' : ''}${transaction.amount.toFixed(2)}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                );
+            };
+
+            
+            const BudgetingView = () => {
+                const [budgets, setBudgets] = useState([]);
+                const [newBudget, setNewBudget] = useState({ category: '', amount: '' });
+
+                useEffect(() => {
+                    const supabase = window.getSupabaseClient?.();
+                    if (!supabase) return;
+                    const loadBudgets = async () => {
+                        const { data } = await supabase
+                            .from('budgets')
+                            .select('*')
+                            .eq('user_id', currentUser.id);
+                        if (data && data.length > 0) {
+                            setBudgets(data);
+                        } else {
+                            const defaults = [
+                                { category: 'Food', amount: 500, spent: 0 },
+                                { category: 'Transportation', amount: 200, spent: 0 },
+                                { category: 'Utilities', amount: 300, spent: 0 }
+                            ].map(b => ({ ...b, user_id: currentUser.id }));
+                            const { data: seeded } = await supabase
+                                .from('budgets')
+                                .insert(defaults)
+                                .select('*');
+                            setBudgets(seeded || defaults);
+                        }
+                    };
+                    loadBudgets();
+                    const handleBudgetsUpdated = (e) => {
+                        const updated = e.detail?.budgets;
+                        if (updated && Array.isArray(updated)) {
+                            setBudgets(updated);
+                        } else {
+                            loadBudgets();
+                        }
+                    };
+                    window.addEventListener('budgetsUpdated', handleBudgetsUpdated);
+                    return () => window.removeEventListener('budgetsUpdated', handleBudgetsUpdated);
+                }, [currentUser.id]);
+
+                const addBudget = async (e) => {
+                    e.preventDefault();
+                    if (!newBudget.category || !newBudget.amount) return;
+                    const supabase = window.getSupabaseClient?.();
+                    if (!supabase) return;
+
+                    const payload = {
+                        user_id: currentUser.id,
+                        category: newBudget.category,
+                        amount: parseFloat(newBudget.amount),
+                        spent: 0
+                    };
+
+                const { data: inserted, error } = await supabase
+                    .from('budgets')
+                    .insert(payload)
+                    .select('*')
+                    .single();
+                if (error) return;
+
+                const updatedBudgets = [...budgets, inserted];
+                setBudgets(updatedBudgets);
+                window.dispatchEvent(new CustomEvent('budgetsUpdated', { detail: { budgets: updatedBudgets } }));
+
+                // Notification: budget created
+                try {
+                    await supabase.from('notifications').insert({
+                        user_id: currentUser.id,
+                        type: 'info',
+                        message: `Budget added: ${inserted.category} - $${inserted.amount}`,
+                        read: false,
+                        created_at: new Date().toISOString()
+                    });
+                } catch (err) {
+                    const current = JSON.parse(localStorage.getItem(`notifications_${currentUser.id}`) || '[]');
+                    const toAdd = { id: `${Date.now()}-bg`, type: 'info', message: `Budget added: ${inserted.category} - $${inserted.amount}`, read: false, date: new Date().toISOString() };
+                    localStorage.setItem(`notifications_${currentUser.id}`, JSON.stringify([toAdd, ...current]));
+                }
+                window.dispatchEvent(new CustomEvent('notificationsUpdated'));
+
+                setNewBudget({ category: '', amount: '' });
+            };
+
+                return (
+                    <div className="container">
+                        <div className="card mb-6">
+                            <h3 className="text-xl font-semibold mb-4">Add New Budget</h3>
+                            <form onSubmit={addBudget}>
+                                <div className="grid grid-cols-2 gap-4 mb-4">
+                                    <div className="form-group">
+                                        <label className="form-label">Category</label>
+                                        <input
+                                            type="text"
+                                            className="form-input"
+                                            value={newBudget.category}
+                                            onChange={(e) => setNewBudget({...newBudget, category: e.target.value})}
+                                            placeholder="Enter category"
+                                        />
+                                    </div>
+                                    <div className="form-group">
+                                        <label className="form-label">Budget Amount</label>
+                                        <input
+                                            type="number"
+                                            className="form-input"
+                                            value={newBudget.amount}
+                                            onChange={(e) => setNewBudget({...newBudget, amount: e.target.value})}
+                                            placeholder="Enter budget amount"
+                                        />
+                                    </div>
+                                </div>
+                                <button type="submit" className="btn btn-primary">
+                                    Add Budget
+                                </button>
+                            </form>
+                        </div>
+
+                        <div className="card">
+                            <h3 className="text-xl font-semibold mb-4">Budget Overview</h3>
+                            {budgets.length === 0 ? (
+                                <div className="text-center py-8 text-gray-500">
+                                    <div className="text-4xl mb-4">💰</div>
+                                    <p>No budgets set yet</p>
+                                </div>
+                            ) : (
+                                <div className="space-y-4">
+                                    {budgets.map((budget) => {
+                                        const percentage = (budget.spent / budget.amount) * 100;
+                                        const isOverBudget = percentage > 100;
+                                        
+                                        return (
+                                            <div key={budget.id} className="p-4 bg-gray-50 rounded-lg">
+                                                <div className="flex justify-between items-center mb-2">
+                                                    <div className="font-medium">{budget.category}</div>
+                                                    <div className={`font-bold ${isOverBudget ? 'text-red-600' : 'text-green-600'}`}>
+                                                        ${budget.spent} / ${budget.amount}
+                                                    </div>
+                                                </div>
+                                                <div className="w-full bg-gray-200 rounded-full h-2">
+                                                    <div 
+                                                        className={`h-2 rounded-full ${isOverBudget ? 'bg-red-500' : 'bg-green-500'}`}
+                                                        style={{width: `${Math.min(percentage, 100)}%`}}
+                                                    ></div>
+                                                </div>
+                                                <div className="text-sm text-gray-600 mt-1">
+                                                    {percentage.toFixed(1)}% used
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                );
+            };
+
+            
+            const NotificationsView = () => {
+                const { currentUser } = useContext(AuthContext);
+                const [notifications, setNotifications] = useState([]);
+
+                const loadNotifications = async () => {
+                    const supabase = window.getSupabaseClient?.();
+                    if (supabase) {
+                        const { data, error } = await supabase
+                            .from('notifications')
+                            .select('*')
+                            .eq('user_id', currentUser.id)
+                            .order('created_at', { ascending: false });
+                        if (!error && Array.isArray(data)) {
+                            setNotifications(data);
+                            return;
+                        }
+                    }
+                    const fallback = JSON.parse(localStorage.getItem(`notifications_${currentUser.id}`) || '[]');
+                    setNotifications(fallback);
+                };
+
+                useEffect(() => {
+                    loadNotifications();
+                    const handleUpdated = () => loadNotifications();
+                    window.addEventListener('notificationsUpdated', handleUpdated);
+                    return () => window.removeEventListener('notificationsUpdated', handleUpdated);
+                }, [currentUser.id]);
+
+                const markAsRead = async (id) => {
+                    const supabase = window.getSupabaseClient?.();
+                    if (supabase) {
+                        const { error } = await supabase
+                            .from('notifications')
+                            .update({ read: true })
+                            .eq('id', id)
+                            .eq('user_id', currentUser.id);
+                        if (!error) {
+                            setNotifications(notifications.map(n => n.id === id ? { ...n, read: true } : n));
+                            return;
+                        }
+                    }
+                    const updated = notifications.map(n => n.id === id ? { ...n, read: true } : n);
+                    setNotifications(updated);
+                    localStorage.setItem(`notifications_${currentUser.id}`, JSON.stringify(updated));
+                };
+
+                return (
+                    <div className="container">
+                        <div className="card">
+                            <h3 className="text-xl font-semibold mb-4">Notifications</h3>
+                            {notifications.length === 0 ? (
+                                <div className="text-center py-8 text-gray-500">
+                                    <div className="text-4xl mb-4">🔔</div>
+                                    <p>No notifications</p>
+                                </div>
+                            ) : (
+                                <div className="space-y-3">
+                                    {notifications.map((notification) => (
+                                        <div 
+                                            key={notification.id} 
+                                            className={`p-4 rounded-lg border-l-4 cursor-pointer ${
+                                                ['info','transaction'].includes(notification.type) ? 'bg-blue-50 border-blue-500' :
+                                                ['warning','budget_warning','budget_threshold','low_balance','large_transaction'].includes(notification.type) ? 'bg-yellow-50 border-yellow-500' :
+                                                notification.type === 'success' ? 'bg-green-50 border-green-500' :
+                                                'bg-gray-50 border-gray-500'
+                                            } ${!notification.read ? 'bg-opacity-75' : ''}`}
+                                            onClick={() => markAsRead(notification.id)}
+                                        >
+                                            <div className="flex justify-between items-start">
+                                                <div>
+                                                    <div className="font-medium">{notification.message}</div>
+                                                    <div className="text-sm text-gray-600">
+                                                        {new Date(notification.created_at || notification.createdAt || notification.date || Date.now()).toLocaleDateString()}
+                                                    </div>
+                                                </div>
+                                                {!notification.read && (
+                                                    <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                                                )}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                );
+            };
+
+            const DashboardContent = () => (
+                <div>
+                    <div className="flex justify-between items-center mb-6">
+                        <div>
+                            <h1 className="text-3xl font-bold text-white">Welcome back, {currentUser.name}!</h1>
+                            <p className="text-white opacity-90">Here's your financial overview</p>
+                            {accountNumber ? (
+                                <p className="text-white opacity-90">Account Number: {accountNumber}</p>
+                            ) : null}
+                        </div>
+                        <button
+                            onClick={() => setShowBalance(!showBalance)}
+                            className="btn btn-secondary"
+                        >
+                            {showBalance ? 'Hide' : 'Show'} Balance
+                        </button>
+                    </div>
+
+                    <div className="card mb-6">
+                        <div className="flex justify-between items-center">
+                            <div>
+                                <h3 className="text-lg font-semibold text-gray-600 mb-2">Total Balance</h3>
+                                <div className="text-4xl font-bold text-blue-600">
+                                    {showBalance ? `$${totalBalance.toFixed(2)}` : '••••••'}
+                                </div>
+                            </div>
+                            <div className="text-6xl opacity-20">💰</div>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-6 mb-6">
+                        <div className="card">
+                            <div className="text-center">
+                                <div className="text-2xl font-bold text-green-600">${monthlyIncome.toFixed(2)}</div>
+                                <div className="text-sm text-gray-600">Monthly Income</div>
+                            </div>
+                        </div>
+                        <div className="card">
+                            <div className="text-center">
+                                <div className="text-2xl font-bold text-red-600">${monthlyExpenses.toFixed(2)}</div>
+                                <div className="text-sm text-gray-600">Monthly Expenses</div>
+                            </div>
+                        </div>
+                        <div className="card">
+                            <div className="text-center">
+                                <div className="text-2xl font-bold text-blue-600">${(monthlyIncome - monthlyExpenses).toFixed(2)}</div>
+                                <div className="text-sm text-gray-600">Net Savings</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="card">
+                        <div className="flex justify-between items-center mb-4">
+                            <h3 className="text-xl font-semibold">Recent Transactions</h3>
+                            <button 
+                                onClick={() => setActiveTab('transactions')}
+                                className="btn btn-primary"
+                            >
+                                View All
+                            </button>
+                        </div>
+                        
+                        {transactions.length === 0 ? (
+                            <div className="text-center py-8 text-gray-500">
+                                <div className="text-4xl mb-4">📊</div>
+                                <p>No transactions yet</p>
+                                <button 
+                                    onClick={() => setActiveTab('transactions')}
+                                    className="btn btn-primary mt-4"
+                                >
+                                    Add Transaction
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="space-y-3">
+                                {transactions.map((transaction) => (
+                                    <div key={transaction.id} className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                                        <div>
+                                            <div className="font-medium">{transaction.description}</div>
+                                            <div className="text-sm text-gray-600">{transaction.category}</div>
+                                        </div>
+                                        <div className={`font-bold ${transaction.type === 'credit' ? 'text-green-600' : 'text-red-600'}`}>
+                                            {transaction.type === 'credit' ? '+' : ''}${transaction.amount.toFixed(2)}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+
+            return (
+                <div>
+                    <nav className="navbar">
+                        <div className="navbar-content">
+                            <div className="navbar-brand">🏦 V-Banking</div>
+                            <ul className="navbar-nav">
+                                <li><a 
+                                    onClick={() => setActiveTab('dashboard')}
+                                    style={{cursor: 'pointer', color: activeTab === 'dashboard' ? '#667eea' : '#495057'}}
+                                >
+                                    Dashboard
+                                </a></li>
+                                <li><a 
+                                    onClick={() => setActiveTab('transactions')}
+                                    style={{cursor: 'pointer', color: activeTab === 'transactions' ? '#667eea' : '#495057'}}
+                                >
+                                    Transactions
+                                </a></li>
+                                <li><a 
+                                    onClick={() => setActiveTab('budgeting')}
+                                    style={{cursor: 'pointer', color: activeTab === 'budgeting' ? '#667eea' : '#495057'}}
+                                >
+                                    Budgeting
+                                </a></li>
+                                <li><a 
+                                    onClick={() => setActiveTab('notifications')}
+                                    style={{cursor: 'pointer', color: activeTab === 'notifications' ? '#667eea' : '#495057'}}
+                                >
+                                    Notifications
+                                </a></li>
+                                <li><a onClick={onLogout} style={{cursor: 'pointer'}}>Logout</a></li>
+                            </ul>
+                        </div>
+                    </nav>
+
+                    {activeTab === 'dashboard' && <DashboardContent />}
+                    {activeTab === 'transactions' && <TransactionsView />}
+                    {activeTab === 'budgeting' && <BudgetingView />}
+                    {activeTab === 'notifications' && <NotificationsView />}
+                </div>
+            );
+        }
+
+        
+        function App() {
+            const [currentPage, setCurrentPage] = useState('login');
+
+            const handleLogin = () => {
+                setCurrentPage('dashboard');
+            };
+
+            const handleLogout = () => {
+                localStorage.removeItem('currentUser');
+                setCurrentPage('login');
+            };
+
+            return (
+                <AuthProvider>
+                    {currentPage === 'login' && <Login onLogin={handleLogin} />}
+                    {currentPage === 'dashboard' && <Dashboard onLogout={handleLogout} />}
+                </AuthProvider>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+
+    </script>
+</body>
+</html>

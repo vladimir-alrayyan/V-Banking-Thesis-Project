@@ -1,0 +1,9 @@
+{
+  "name": "v-banking",
+  "version": "1.0.0",
+  "description": "V-Banking app served by a simple Node server",
+  "private": true,
+  "scripts": {
+    "start": "node standalone-server.js"
+  }
+}

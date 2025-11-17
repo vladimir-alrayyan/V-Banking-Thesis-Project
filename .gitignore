@@ -1,0 +1,14 @@
+# Ignore dependencies and large archives
+node_modules/
+*.tgz
+*.tar.gz
+
+# Ignore local npm distribution and vendor folders
+package/
+
+# Ignore misc cache and logs
+.DS_Store
+*.log
+
+# Ignore unused database folder if present
+database/

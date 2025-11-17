@@ -1,0 +1,33 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "Run V-Banking Server",
+      "program": "${workspaceFolder}/standalone-server.js",
+      "cwd": "${workspaceFolder}",
+      "runtimeExecutable": "node",
+      "env": { "NODE_ENV": "development" },
+      "console": "integratedTerminal"
+    },
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "Run with Inspect (9229)",
+      "program": "${workspaceFolder}/standalone-server.js",
+      "cwd": "${workspaceFolder}",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["--inspect=9229"],
+      "env": { "NODE_ENV": "development" },
+      "console": "integratedTerminal"
+    },
+    {
+      "type": "node",
+      "request": "attach",
+      "name": "Attach to Node (9229)",
+      "port": 9229,
+      "restart": true
+    }
+  ]
+}
